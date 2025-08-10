@@ -1,16 +1,37 @@
 from selenium import webdriver
-from selenium.webdriver.chrome.service import Service
-import time
+from selenium.webdriver.common.by import By
+import pandas as pd
+
+columns = ["World Rank", "National Rank", "Name", "Affiliation", "Country", "D-Index", "Citations", "#DBLP", "Image URLs"]
+
+def get_scholar_details(row):
+    details = row.text.split('\n')
+    contents = {}
+    contents["World Rank"] = details[0]
+    contents["National Rank"] = details[1]
+    contents["Name"] = details[2]
+    contents["Affiliation"] = details[3].split(',')[0]
+    contents["Country"] = details[3].split(',')[1]
+    contents["D-Index"] = details[4]
+    contents["Citations"] = details[5].replace(',', '')
+    contents["#DBLP"] = details[6].replace(',', '')
+    contents["Image URLs"] = row.find_element(By.CLASS_NAME, 'lazyload').get_attribute('src')
+    return contents
 
 def main():
-    url = "https://research.com/scientists-rankings/computer-science"
-    webdriver_path = "/usr/local/bin/chromedriver"
+    scholar_data = []
 
-    service = Service(executable_path = webdriver_path)
-
-    driver = webdriver.Chrome(service = service)
-    driver.get(url)
-    
+    for page_id in range(1,21):
+        driver = webdriver.Chrome()
+        url = f"https://research.com/scientists-rankings/computer-science/?page={page_id}"    
+        driver.get(url) 
+        rankings = driver.find_element(By.ID, 'rankingItems')
+        rows = rankings.find_elements(By.CLASS_NAME, 'scientist-item')
+        for row in rows:
+            scholar_data.append(get_scholar_details(row))                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             
+        driver.close()
+    df = pd.DataFrame(data = scholar_data, columns=columns)
+    df.to_csv("best_cs_scientist_details.csv", index = False)
     return
 
 if __name__ == "__main__":
