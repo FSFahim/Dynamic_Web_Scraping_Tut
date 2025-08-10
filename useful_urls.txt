@@ -2,4 +2,4 @@ Website to scrape: https://research.com/scientists-rankings/computer-science
 
 Selenium Python Documentation: https://selenium-python.readthedocs.io/
 
-Chrome Driver Download Link: https://googlechromelabs.github.io/chrome-for-testing/
+Chrome Driver Download Link: https://googlechromelabs.github.io/chrome-for-testing/known-good-versions-with-downloads.json
